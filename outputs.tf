@@ -11,11 +11,6 @@ output "name" {
 output "email" {
   description = "Email address of the service account. Null when create is false."
   value       = try(local.service_account.email, null)
-
-  precondition {
-    condition     = !var.create_key || var.context.environment != "prod"
-    error_message = "create_key is forbidden when context.environment is prod."
-  }
 }
 
 output "self_link" {

@@ -9,6 +9,18 @@ locals {
   service_account = var.create ? module.this[0].service_account : null
 }
 
+# Stops the plan before any key is created when the environment is prod.
+resource "terraform_data" "key_guard" {
+  count = var.create ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = !var.create_key || var.context.environment != "prod"
+      error_message = "create_key is forbidden when context.environment is prod."
+    }
+  }
+}
+
 module "this" {
   source  = "terraform-google-modules/service-accounts/google"
   version = "5.1.0"
@@ -22,6 +34,8 @@ module "this" {
   description   = var.description == null ? "${var.context.application} ${var.context.environment} service account managed by Terraform" : var.description
   project_roles = local.project_role_bindings
   generate_keys = var.create_key
+
+  depends_on = [terraform_data.key_guard]
 }
 
 resource "google_service_account_iam_member" "workload_identity" {
