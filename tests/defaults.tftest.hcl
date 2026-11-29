@@ -98,7 +98,7 @@ run "test_key_forbidden_in_prod" {
     }
   }
 
-  expect_failures = [output.email]
+  expect_failures = [terraform_data.key_guard]
 }
 
 run "test_key_allowed_outside_prod" {
@@ -108,7 +108,7 @@ run "test_key_allowed_outside_prod" {
     create_key = true
   }
 
-  # SMOKE: plan succeeding without the output.email precondition firing is the check; the key itself is created only on apply (complete.tftest.hcl).
+  # SMOKE: plan succeeding without the key_guard precondition firing is the check; the key itself is created only on apply (complete.tftest.hcl).
   assert {
     condition     = output.project_role_bindings != null
     error_message = "Keys are allowed outside prod."
